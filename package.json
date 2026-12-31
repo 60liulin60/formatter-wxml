@@ -203,21 +203,23 @@
     "watch": "tsc -watch -p ./",
     "compile-web": "webpack --mode production --devtool hidden-source-map",
     "watch-web": "webpack --mode development --watch",
-    "test": "cd test && node run-tests.js",
+    "test": "vitest run",
     "test:unit": "cd test && node formatter.test.js",
     "test:files": "cd test && node -e \"require('./run-tests').runFileTests()\"",
     "test:performance": "cd test && node -e \"require('./run-tests').runPerformanceTests()\"",
     "package": "vsce package",
     "package:pre-release": "vsce package --pre-release",
     "publish": "vsce publish",
-    "publish:pre-release": "vsce publish --pre-release"
+    "publish:pre-release": "vsce publish --pre-release",
+    "test:legacy": "cd test && node run-tests.js"
   },
   "devDependencies": {
     "@types/js-beautify": "^1.14.3",
-    "@types/node": "16.x",
+    "@types/node": "^20.19.43",
     "@types/vscode": "^1.74.0",
     "ts-loader": "^9.5.2",
     "typescript": "^4.9.4",
+    "vitest": "^3.2.7",
     "vsce": "^2.15.0",
     "webpack": "^5.100.2",
     "webpack-cli": "^6.0.1"

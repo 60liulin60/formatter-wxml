@@ -1,208 +1,114 @@
 # WXML Formatter
 
-一个专为微信小程序WXML文件设计的VSCode格式化插件。
+WXML Formatter 是一款用于微信小程序的 VS Code 扩展，提供 WXML 语法高亮、全文格式化和选区格式化。它按标签层级调整缩进，在属性边界换行，并保留 `{{ }}` 表达式、属性值中的空格和 WXS 脚本内容。
 
-## 功能特性
+## 快速使用
 
-- 🎯 **专业WXML格式化** - 专门针对微信小程序WXML文件优化
-- 🔧 **完整语法支持** - 支持微信小程序特有的语法（wx:if、wx:for、bind:等）
-- 🎨 **表达式保护** - 智能保护双花括号表达式不被破坏（包括复杂嵌套表达式）
-- ⚙️ **丰富配置选项** - 提供多种可配置的格式化选项
-- 🚀 **多种格式化方式** - 支持右键菜单、快捷键和命令面板格式化
-- 📝 **语法高亮** - 完整的WXML语法高亮支持
-- 🆕 **智能格式化规则**：
-  - 内联标签（`<text>`、`<icon>`等）内容保持同行
-  - 自闭合标签（`<image>`、`<input>`等）自动转换为规范格式
-  - 可配置的属性换行阈值（默认超过3个属性时换行）
-  - 属性对齐和排序功能
-  - 清晰的层级缩进结构
-  - 支持所有微信小程序组件（包括带连字符的标签）
-- 🐛 **稳定可靠** - 修复了带连字符标签被截断的关键问题
+1. 在 VS Code 扩展视图中搜索 **WXML Formatter** 并安装。如果已有 `.vsix` 文件，也可以在扩展视图的「…」菜单中选择「从 VSIX 安装」。
+2. 打开本地 `.wxml` 文件，确认右下角的语言模式为 **WXML**。
+3. 右键选择「格式化文档」或「格式化选定内容」。如果安装了多个格式化扩展，可通过「使用…格式化文档」选择 **WXML Formatter**。
 
-## 安装
+| 操作 | Windows / Linux | macOS |
+| --- | --- | --- |
+| 格式化文档 | `Shift + Alt + F` | `Shift + Option + F` |
+| 格式化选定内容 | `Ctrl + K` 后按 `Ctrl + F` | `Cmd + K` 后按 `Cmd + F` |
 
-1. 在VSCode扩展市场搜索 "WXML Formatter"
-2. 点击安装
-3. 重启VSCode
+命令面板中的 `Format WXML` 会处理整个文件。只想改动局部时，请选中一个完整标签及其内容，或多个连续的同级标签，再执行「格式化选定内容」。
 
-## 使用方法
+## 格式化示例
 
-### 格式化整个文件
-- 使用快捷键 `Shift + Alt + F` (Windows/Linux) 或 `Shift + Option + F` (Mac)
-- 或者右键点击编辑器，选择 "Format Document"
+下面的输入来自 [simple.wxml](test/examples/simple.wxml)。外层 `view` 的子元素各占一行，内层 `view` 有 4 个属性，超过默认阈值 3，因此每个属性单独占一行。
 
-### 格式化选中内容
-- 选中要格式化的代码
-- 使用快捷键 `Ctrl + K, Ctrl + F` (Windows/Linux) 或 `Cmd + K, Cmd + F` (Mac)
-- 或者右键点击，选择 "Format Selection"
+**输入**
 
-### 使用命令面板
-- 按 `Ctrl + Shift + P` (Windows/Linux) 或 `Cmd + Shift + P` (Mac) 打开命令面板
-- 输入 "Format WXML" 并选择
+```xml
+<view class="container"><text wx:if="{{show}}">Hello World</text><button bind:tap="onTap" class="btn">Click Me</button><view wx:for="{{list}}" wx:key="id" wx:for-item="item" wx:for-index="index"><text>{{item.name}}</text></view></view>
+```
 
-## 配置选项
+**[默认设置下的预期输出](test/expected/simple.wxml)**
 
-在VSCode设置中可以配置以下选项：
+```xml
+<view class="container">
+  <text wx:if="{{show}}">Hello World</text>
+  <button bind:tap="onTap" class="btn">Click Me</button>
+  <view
+    wx:for="{{list}}"
+    wx:key="id"
+    wx:for-item="item"
+    wx:for-index="index">
+    <text>{{item.name}}</text>
+  </view>
+</view>
+```
+
+更多示例可查看[条件渲染](test/expected/conditional.wxml)、[事件绑定](test/expected/events.wxml)、[嵌套循环](test/expected/loop.wxml)和[复杂表达式](test/expected/expressions.wxml)。
+
+## 格式化规则
+
+- 扩展按完整标签名识别 `scroll-view`、`swiper-item` 和自定义组件，保留 `disabled`、`wx:else` 等**无值属性**和已有的自闭合标记。
+- 只有列入 `selfClosingTags` 且没有子节点的配对标签才会**转为自闭合标签**。例如 `<image src="{{url}}"></image>` 会变为 `<image src="{{url}}" />`。标签内有文本、空白或注释时保留结束标签。
+- 格式化会保留属性值的引号、连续空格和表达式中的比较符。**注释、CDATA 和成对的 WXS 脚本块**按原文输出。文字与标签混排时保留它们之间的空白。
+- 新增换行沿用文档的 **LF 或 CRLF**。格式化选区时，新行会沿用选区首行已有的基础缩进。
+
+## 设置
+
+在 VS Code 设置中搜索 `wxml-formatter`。也可以在工作区设置中使用完整键名。例如，以下设置将缩进改为 4 个空格，并让超过 2 个属性的标签换行。
 
 ```json
 {
-  "wxml-formatter.indentSize": 2,
-  "wxml-formatter.maxLineLength": 120,
-  "wxml-formatter.preserveNewlines": true,
-  "wxml-formatter.wrapAttributes": 3,
-  "wxml-formatter.alignAttributes": true,
-  "wxml-formatter.sortAttributes": false,
-  "wxml-formatter.selfClosingTags": [
-    "image", "input", "icon", "video", "audio", "camera",
-    "live-player", "live-pusher", "map", "canvas", "web-view",
-    "ad", "official-account", "open-data"
-  ],
-  "wxml-formatter.inlineTags": ["text", "icon", "rich-text"],
-  "wxml-formatter.blockTags": [
-    "view", "scroll-view", "swiper", "swiper-item", "movable-area",
-    "movable-view", "cover-view", "cover-image", "page-container",
-    "share-element", "form", "picker", "picker-view", "picker-view-column",
-    "slider", "switch", "textarea", "navigator", "functional-page-navigator",
-    "live-player", "live-pusher", "map", "canvas", "web-view", "ad",
-    "official-account", "open-data", "rich-text", "progress", "button",
-    "checkbox", "radio", "label", "editor", "keyboard-accessory",
-    "match-media", "page-meta", "navigation-bar", "custom-tab-bar",
-    "voip-room", "subscribe", "favorites", "block", "template",
-    "import", "include", "wxs", "slot"
-  ]
+  "wxml-formatter.indentSize": 4,
+  "wxml-formatter.wrapAttributes": 2
 }
 ```
 
-### 基础配置说明
+下表省略了 `wxml-formatter.` 前缀。默认值取自[格式化器源码](src/config.ts)，标签列表按完整名称匹配。
 
-- `indentSize`: 缩进空格数，默认为2
-- `maxLineLength`: 最大行长度，超过此长度会换行，默认为120
-- `preserveNewlines`: 是否保留现有的换行符，默认为true
+| 设置项 | 核心默认值 | 作用 |
+| --- | --- | --- |
+| `indentSize` | `2` | 每层缩进的空格数。 |
+| `maxLineLength` | `120` | 开始标签超过当前行的长度限制时，在属性边界换行。设为 `0` 可关闭长度判断。 |
+| `preserveNewlines` | `true` | 保留标签间已有的换行和属性的多行布局。关闭后仍按层级和属性规则换行。 |
+| `wrapAttributes` | `3` | 属性数量超过此值时换行，无值属性也计入数量。 |
+| `alignAttributes` | `true` | 多行排版时所有属性统一缩进一级。关闭后，首个属性在行宽允许时跟随标签名。 |
+| `sortAttributes` | `false` | 默认保留原顺序。开启后按优先级排序，同一优先级按属性名排序。 |
+| `selfClosingTags` | `image`、`input`、`icon` | 允许将空的配对标签转换为自闭合标签。 |
+| `inlineTags` | `text`、`icon` | 相邻内联标签之间不强制插入换行。 |
+| `blockTags` | `view`、`scroll-view`、`swiper` 等 | 即使只含内联子标签，也会在容器的开始标签后和结束标签前换行。 |
 
-### 高级配置说明
+`maxLineLength` 只决定是否拆分开始标签。单个长属性值、正文和表达式会整体保留，因此某些行仍可能超过设置的长度。
 
-- `wrapAttributes`: 超过多少个属性时换行，默认为3
-- `alignAttributes`: 是否对齐属性，默认为true
-- `sortAttributes`: 是否按优先级排序属性，默认为false
+## 为什么选区没有变化？
 
-### 标签配置说明
+- 如果选区只包含半个标签、某个属性或一段脚本，扩展会保留原文。请将选区扩大到完整的同级节点。
+- 选区格式化会先解析整个文档。如果出现标签不匹配、引号或表达式未闭合等错误，请先修复提示中对应行列的问题。解析失败时不会写回文件。
+- 如果结果与原文相同，扩展会跳过编辑操作，避免产生多余的撤销记录。
 
-- `selfClosingTags`: 自闭合标签列表，这些标签会自动转换为自闭合格式
-- `inlineTags`: 内联标签列表，这些标签的内容不会换行
-- `blockTags`: 块级标签列表，这些标签前后会自动换行
+## 本地开发与测试
 
-## 支持的WXML语法
+在项目根目录安装依赖并运行 Vitest。
 
-- ✅ 微信小程序组件 (view, text, button, image等)
-- ✅ 条件渲染 (wx:if, wx:elif, wx:else)
-- ✅ 列表渲染 (wx:for, wx:for-item, wx:for-index, wx:key)
-- ✅ 事件绑定 (bind:, catch:, capture-bind:, capture-catch:)
-- ✅ 双花括号表达式 {{}}
-- ✅ 模板语法 (template, import, include)
-
-## 示例
-
-### 基础格式化
-
-**格式化前：**
-
-```xml
-<view class="container"><text wx:if="{{show}}">Hello</text><button bind:tap="onTap">Click</button></view>
+```bash
+npm ci
+npm test
 ```
 
-**格式化后：**
+[Vitest 用例](test/formatter.spec.mjs) 直接导入 [src/formatter.ts](src/formatter.ts)，无需预先编译或启动 VS Code。每个 [WXML 示例](test/examples/) 都有三项检查。
 
-```xml
-<view class="container"><text wx:if="{{show}}">Hello</text><button bind:tap="onTap">Click</button>
-</view>
-```
+1. 将输出与 [test/expected/](test/expected/) 中手写的**预期结果**逐字比较。
+2. 还原示例允许的排版和空标签变化后，与输入比较，检查标签、属性、表达式、注释和正文的**完整性**。
+3. 对首次输出再格式化一次，验证**幂等性**。两次结果必须完全一致。
 
-### 带连字符标签格式化（v1.2.2修复）
+新增示例时，在 `test/examples/` 放入单行输入，在 `test/expected/` 添加同名预期文件。现有的 `perfect-example.wxml` 与 `new-rules.wxml` 输入相同，共用一份预期输出。
 
-**格式化前：**
+| 命令 | 用途 |
+| --- | --- |
+| `npm test -- --reporter=verbose` | 查看每个示例和边界用例的测试结果。 |
+| `npm run compile` | 编译扩展。编译完成后，在 VS Code 中按 `F5` 打开扩展开发主机，手动检查全文和选区格式化。 |
+| `npm run watch` | 监听 TypeScript 文件变化并重新编译。 |
+| `npm run test:legacy` | 运行旧版 Node.js 脚本。它使用独立的格式化器实现，当前源码的回归测试请使用 `npm test`。 |
 
-```xml
-<scroll-view class="scroll-view_H" scroll-x="true"><swiper-item><picker-view><picker-view-column></picker-view-column></picker-view></swiper-item></scroll-view>
-```
+## 反馈与许可
 
-**格式化后：**
+提交 [Issue](https://github.com/60liulin60/formatter-wxml/issues) 时，请附上脱敏后的最小 WXML 示例、相关设置、实际输出和预期输出。
 
-```xml
-<scroll-view class="scroll-view_H" scroll-x="true">
-  <swiper-item>
-    <picker-view>
-      <picker-view-column></picker-view-column>
-    </picker-view>
-  </swiper-item>
-</scroll-view>
-```
-
-### 复杂格式化示例
-
-**格式化前：**
-
-```xml
-<view class="container"><text wx:if="{{user.isVip}}">VIP用户</text><text wx:elif="{{user.isActive}}">活跃用户</text><text wx:else>普通用户</text><view wx:if="{{showDetails}}"><text>详细信息：{{user.details}}</text><button wx:if="{{canEdit}}" bind:tap="onEdit">编辑</button></view><image src="{{user.avatar}}" class="avatar" mode="aspectFit" bind:tap="onImageTap"></image><button wx:if="{{item.canEdit}}" bind:tap="onEdit" data-id="{{item.id}}" class="edit-btn" disabled="{{loading}}">编辑按钮</button></view>
-```
-
-**格式化后：**
-
-```xml
-<view class="container"><text wx:if="{{user.isVip}}">VIP用户</text><text wx:elif="{{user.isActive}}">活跃用户</text><text wx:else>普通用户</text>
-  <view wx:if="{{showDetails}}"><text>详细信息：{{user.details}}</text><button wx:if="{{canEdit}}" bind:tap="onEdit">编辑</button>
-  </view>
-  <image src="{{user.avatar}}" class="avatar" mode="aspectFit" bind:tap="onImageTap" />
-  <button wx:if="{{item.canEdit}}"
-    bind:tap="onEdit"
-    data-id="{{item.id}}"
-    class="edit-btn"
-    disabled="{{loading}}">编辑按钮</button>
-</view>
-```
-
-### 格式化规则说明
-
-- ✅ `<text>` 标签内容保持在同一行
-- ✅ `<image>` 标签自动转换为自闭合格式
-- ✅ 属性超过3个时自动换行
-- ✅ 清晰的层级缩进结构
-- ✅ 正确处理带连字符的标签（如 `scroll-view`、`swiper-item` 等）
-
-## 版本历史
-
-### v1.2.2 (2025-07-21) - 重要修复版本
-
-- 🐛 **重要修复**: 修复带连字符标签被截断的问题
-  - 修复 `<scroll-view>` 被错误截断为 `<scroll>` 的问题
-  - 修复 `<swiper-item>` 被错误截断为 `<swiper>` 的问题
-  - 修复所有微信小程序带连字符标签的处理问题
-- 🔧 修复了格式化器中12处正则表达式
-- ✅ 新增专门的带连字符标签测试用例
-
-### v1.2.0 (2025-07-20) - 功能增强版本
-
-- 🆕 增强的格式化规则：复杂嵌套表达式处理、可配置属性换行阈值
-- ⚙️ 丰富的配置选项：属性对齐、排序、自定义标签列表
-- 🔧 优化双花括号表达式保护机制
-- 📝 扩展的测试用例
-
-### v1.1.0 (2025-07-20) - 智能格式化版本
-
-- 🆕 智能格式化规则：`<text>` 标签内容保持同行、`<image>` 标签自闭合
-- 📝 完善的测试套件
-- 🚀 提升格式化性能
-
-### v1.0.0 (2025-07-20) - 初始版本
-
-- 初始版本发布
-- 支持基本的WXML格式化功能
-- 支持微信小程序特有语法
-- 可配置的格式化选项
-
-## 问题反馈
-
-如果您遇到任何问题或有功能建议，请在GitHub上提交issue。
-
-## 许可证
-
-MIT License
+[更新记录](CHANGELOG.md) · [MIT 许可证](LICENSE)
